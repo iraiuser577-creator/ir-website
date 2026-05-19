@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-marquee: marquee 30s linear infinite;
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0%);
+    }
+
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* =========================================================
+   PROJECTS 3D CAROUSEL SECTION
+========================================================= */
+
+.projects-carousel-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  padding: 8rem 2rem;
+  background: radial-gradient(circle at center, hsl(240 10% 8%) 0%, hsl(var(--background)) 65%);
+}
+
+/* Ambient glow */
+.projects-carousel-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.projects-header {
+  text-align: center;
+  margin-bottom: -5rem;
+  position: relative;
+  z-index: 20;
+}
+
+.projects-header h2 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  margin-bottom: 1rem;
+}
+
+.projects-header h2 span {
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.projects-header p {
+  max-width: 700px;
+  margin-inline: auto;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* =========================================================
+   CAROUSEL CORE CONTAINER
+========================================================= */
+
+:root {
+  --carousel-item-width: 15rem;
+  --carousel-item-height: 22rem;
+  --carousel-diameter: 55rem;
+  --carousel-animation-duration: 45s;
+  --carousel-transition-duration: 500ms;
+  --carousel-transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel {
+  --_diameter: var(--carousel-diameter);
+  --_radius: calc(var(--_diameter) / 2);
+  --_item-width: var(--carousel-item-width);
+  --_item-height: var(--carousel-item-height);
+
+  width: var(--_diameter);
+  height: var(--_diameter);
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 20%;
+}
+
+.carousel-rotation-direction {
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-item-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  list-style: none;
+
+  /* Linked with the dynamic inline style animationDirection rule */
+  animation-name: carousel-rotation;
+  animation-duration: var(--carousel-animation-duration);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.carousel-item-wrapper:hover {
+  animation-play-state: paused;
+}
+
+@keyframes carousel-rotation {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* =========================================================
+   CAROUSEL ITEMS
+========================================================= */
+
+.carousel-item {
+  --_rotation: calc(360 / var(--_num-elements) * var(--_index) * 1deg);
+
+  position: absolute;
+  width: var(--_item-width);
+  height: var(--_item-height);
+  left: calc(50% - var(--carousel-item-width) / 2);
+  top: calc(50% - var(--carousel-item-height) / 2);
+  border-radius: 1.75rem;
+  overflow: hidden;
+  transform-style: preserve-3d;
+
+  transform: rotateY(var(--_rotation)) translateZ(var(--_radius));
+  transition: transform var(--carousel-transition-duration) var(--carousel-transition-ease);
+}
+
+.carousel-item:hover {
+  transform: rotateY(var(--_rotation)) translateZ(calc(var(--_radius) * 1.06)) translateY(-0.5rem);
+}
+
+/* =========================================================
+   CARD OVERLAYS & GRAPHICS
+========================================================= */
+
+.carousel-item a {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  background-image: var(--_image-url);
+  background-size: cover;
+  background-position: center;
+  text-decoration: none;
+  filter: grayscale(10%) brightness(0.9);
+  transition: all var(--carousel-transition-duration) var(--carousel-transition-ease);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+
+  /* Premium Live Image Reflection */
+  -webkit-box-reflect: below 12px linear-gradient(to bottom,
+      transparent 60%,
+      rgba(255, 255, 255, 0.15) 100%);
+}
+
+.carousel-item:hover a {
+  filter: grayscale(0%) brightness(1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 25px 80px rgba(56, 189, 248, 0.18);
+
+  /* Make the reflection slightly cleaner on hover */
+  -webkit-box-reflect: below 12px linear-gradient(to bottom,
+      transparent 50%,
+      rgba(255, 255, 255, 0.25) 100%);
+}
+
+/* Gradient overlay */
+.carousel-item a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.25), transparent 60%);
+  z-index: 1;
+}
+
+/* Soft top reflection */
+.carousel-item a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 35%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* =========================================================
+   TEXT LABELS
+========================================================= */
+
+.poster-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2rem;
+  z-index: 5;
+}
+
+.poster-overlay h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: white;
+}
+
+/* =========================================================
+   3D GROUND SHADOW
+========================================================= */
+
+.carousel-ground {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transform: rotateX(90deg) translateZ(-12rem);
+  background: radial-gradient(rgba(56, 189, 248, 0.18) 0%, rgba(255, 255, 255, 0.05) 25%, transparent 70%);
+  filter: blur(40px);
+  opacity: 0.8;
+}
+
+/* =========================================================
+   RESPONSIVE MEDIA BREAKPOINTS
+========================================================= */
+
+@media (max-width: 768px) {
+  :root {
+    --carousel-item-width: 10rem;
+    --carousel-item-height: 15rem;
+    --carousel-diameter: 32rem;
+  }
+
+  .projects-header {
+    margin-bottom: 3rem;
+  }
+
+  .poster-overlay {
+    padding: 1.2rem;
+  }
+
+  .poster-overlay h3 {
+    font-size: 1rem;
+  }
+}
